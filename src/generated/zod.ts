@@ -769,13 +769,13 @@ export const ActivitySchema: z.ZodSchema<Activity> & z.core.$ZodTypeDiscriminabl
   // A USDM relationship between the Activity and BiomedicalConcept classes which identifies the set of biomedical concepts associated with the activity.
   biomedicalConceptIds: z.array(z.union([z.string(), z.lazy(() => BiomedicalConceptSchema)])).min(0).optional(),
   // A USDM relationship within the Activity class which identifies the activity that follows the current activity in the display order.
-  nextId: z.union([z.string(), z.lazy(() => ActivitySchema)]).optional(),
+  nextId: z.union([z.string(), z.lazy(() => ActivitySchema)]).nullish(),
   // A USDM relationship between the Activity and ScheduleTimeline classes which provides the details associated with an instance of the scheduled timeline related to the activity.
   timelineId: z.union([z.string(), z.lazy(() => ScheduleTimelineSchema)]).optional(),
   // A USDM relationship within the Activity class which identifies the set of child activities associated with an activity.
   childIds: z.array(z.union([z.string(), z.lazy(() => ActivitySchema)])).min(0).optional(),
   // A USDM relationship within the Activity class which identifies the activity that precedes the current activity in the display order.
-  previousId: z.union([z.string(), z.lazy(() => ActivitySchema)]).optional(),
+  previousId: z.union([z.string(), z.lazy(() => ActivitySchema)]).nullish(),
   // A USDM relationship between the Activity and BiomedicalConceptSurrogate classes which identifies the set of biomedical concept surrogates associated with the activity.
   bcSurrogateIds: z.array(z.union([z.string(), z.lazy(() => BiomedicalConceptSurrogateSchema)])).min(0).optional(),
   // A USDM relationship between the Activity and BiomedicalConceptCategory classes which identifies the set of biomedical concept categories associated with the activity.
@@ -947,9 +947,9 @@ export const StudyEpochSchema: z.ZodSchema<StudyEpoch> & z.core.$ZodTypeDiscrimi
   // A brief written record relevant to the study epoch.
   notes: z.array(z.lazy(() => CommentAnnotationSchema)).min(0).optional(),
   // A USDM relationship within the StudyEpoch class which identifies the study epoch that chronologically precedes the current study epoch.
-  previousId: z.union([z.string(), z.lazy(() => StudyEpochSchema)]).optional(),
+  previousId: z.union([z.string(), z.lazy(() => StudyEpochSchema)]).nullish(),
   // A USDM relationship within the StudyEpoch class which identifies the study epoch that chronologically follows the current study epoch.
-  nextId: z.union([z.string(), z.lazy(() => StudyEpochSchema)]).optional(),
+  nextId: z.union([z.string(), z.lazy(() => StudyEpochSchema)]).nullish(),
   extensionAttributes: z.array(z.lazy(() => ExtensionAttributeSchema)).min(0).optional(),
   instanceType: z.literal("StudyEpoch")
 })
@@ -997,13 +997,13 @@ export const EncounterSchema: z.ZodSchema<Encounter> & z.core.$ZodTypeDiscrimina
   // A USDM relationship between the Encounter and TransitionRule classes which provides the details associated with a transition rule used to trigger the end of an encounter.
   transitionEndRule: z.lazy(() => TransitionRuleSchema).optional(),
   // A USDM relationship within the Encounter class which identifies the encounter that chronologically follows the current encounter.
-  nextId: z.union([z.string(), z.lazy(() => EncounterSchema)]).optional(),
+  nextId: z.union([z.string(), z.lazy(() => EncounterSchema)]).nullish(),
   // A USDM relationship between the Encounter and TransitionRule classes which provides the details associated with a transition rule used to trigger the start of an encounter.
   transitionStartRule: z.lazy(() => TransitionRuleSchema).optional(),
   // A USDM relationship between the Encounter and Timing classes which provides information related to the scheduled timing of an encounter.
   scheduledAtId: z.union([z.string(), z.lazy(() => TimingSchema)]).optional(),
   // A USDM relationship within the Encounter class which identifies the encounter that chronologically precedes the current encounter.
-  previousId: z.union([z.string(), z.lazy(() => EncounterSchema)]).optional(),
+  previousId: z.union([z.string(), z.lazy(() => EncounterSchema)]).nullish(),
   extensionAttributes: z.array(z.lazy(() => ExtensionAttributeSchema)).min(0).optional(),
   instanceType: z.literal("Encounter")
 })
@@ -1152,9 +1152,9 @@ export const NarrativeContentSchema: z.ZodSchema<NarrativeContent> & z.core.$Zod
   // A USDM relationship between the NarrativeContent and NarrativeContentItem classes which identifies the content item associated with the narrative content.
   contentItemId: z.union([z.string(), z.lazy(() => NarrativeContentItemSchema)]).optional(),
   // A USDM relationship within the NarrativeContent class which identifies the narrative content that precedes the current narrative content in the display order.
-  previousId: z.union([z.string(), z.lazy(() => NarrativeContentSchema)]).optional(),
+  previousId: z.union([z.string(), z.lazy(() => NarrativeContentSchema)]).nullish(),
   // A USDM relationship within the NarrativeContent class which identifies the narrative content that follows the current narrative content in the display order.
-  nextId: z.union([z.string(), z.lazy(() => NarrativeContentSchema)]).optional(),
+  nextId: z.union([z.string(), z.lazy(() => NarrativeContentSchema)]).nullish(),
   // A USDM relationship within the NarrativeContent class which identifies the set of child content associated with an instance of narrative content.
   childIds: z.array(z.union([z.string(), z.lazy(() => NarrativeContentSchema)])).min(0).optional(),
   extensionAttributes: z.array(z.lazy(() => ExtensionAttributeSchema)).min(0).optional(),
@@ -1273,9 +1273,9 @@ export const EligibilityCriterionSchema: z.ZodSchema<EligibilityCriterion> & z.c
   // A USDM relationship between the EligibilityCriterion and EligibilityCriterionItem classes which identifies the item belonging to the eligibility criterion.
   criterionItemId: z.union([z.string(), z.lazy(() => EligibilityCriterionItemSchema)]),
   // A USDM relationship within the EligibilityCriterion class which identifies the eligibility criterion that follows the current eligibility criterion in the display order.
-  nextId: z.union([z.string(), z.lazy(() => EligibilityCriterionSchema)]).optional(),
+  nextId: z.union([z.string(), z.lazy(() => EligibilityCriterionSchema)]).nullish(),
   // A USDM relationship within the EligibilityCriterion class which identifies the eligibility criterion that precedes the current eligibility criterion in the display order.
-  previousId: z.union([z.string(), z.lazy(() => EligibilityCriterionSchema)]).optional(),
+  previousId: z.union([z.string(), z.lazy(() => EligibilityCriterionSchema)]).nullish(),
   extensionAttributes: z.array(z.lazy(() => ExtensionAttributeSchema)).min(0).optional(),
   instanceType: z.literal("EligibilityCriterion")
 })
@@ -1876,7 +1876,7 @@ export const StudyAmendmentSchema: z.ZodSchema<StudyAmendment> & z.core.$ZodType
   // A USDM relationship between the StudyAmendment and  StudyChange classes which identifies the set of changes associated with the study amendment.
   changes: z.array(z.lazy(() => StudyChangeSchema)).min(1),
   // A USDM relationship within the StudyAmendment class which identifies the study amendment that chronologically precedes the current study amendment.
-  previousId: z.union([z.string(), z.lazy(() => StudyAmendmentSchema)]).optional(),
+  previousId: z.union([z.string(), z.lazy(() => StudyAmendmentSchema)]).nullish(),
   // A USDM relationship between the StudyAmendment and StudyAmendmentReason classes which identifies the primary reason for issuing the study amendment.
   primaryReason: z.lazy(() => StudyAmendmentReasonSchema),
   extensionAttributes: z.array(z.lazy(() => ExtensionAttributeSchema)).min(0).optional(),

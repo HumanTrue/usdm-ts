@@ -114,7 +114,7 @@ export interface Encounter {
    * @modelName next
    * @modelRepresentation Relationship
    */
-  nextId?: (string | Encounter)
+  nextId?: (string | Encounter | null)
 
   /**
    * A USDM relationship between the Encounter and TransitionRule classes which provides the details associated with a transition rule used to trigger the start of an encounter.
@@ -141,7 +141,7 @@ export interface Encounter {
    * @modelName previous
    * @modelRepresentation Relationship
    */
-  previousId?: (string | Encounter)
+  previousId?: (string | Encounter | null)
 
   /**
    * @cardinality 0..*

@@ -35,6 +35,18 @@ type PrimitiveType = typeof PRIMITIVE_TYPES[number]
 // sibling that fits and strip the fields only the real class has.
 const INSTANCE_TYPE = "instanceType"
 
+// The model names the two ends of an ordering chain (activities, encounters, epochs, narrative content,
+// ...) `previous` and `next`. The first and last items of a chain have no neighbour, and the USDM JSON
+// schema and CDISC CORE rule DDF00204 expect that to be written as an explicit null rather than an
+// absent key, so these references accept null as well as undefined.
+const CHAIN_MODEL_NAMES = ["previous", "next"]
+
+function isChainReference(attr: SchemaAttribute): boolean {
+  return attr["Relationship Type"] === "Ref"
+    && attr.Cardinality === "0..1"
+    && CHAIN_MODEL_NAMES.includes(attr["Model Name"] ?? "")
+}
+
 class TypeScriptInterfaceGenerator {
   private schema: Schema
   private generatedInterfaces: Set<string> = new Set()
@@ -281,6 +293,9 @@ class TypeScriptInterfaceGenerator {
     for (const [attrName, attr] of Object.entries(entity.Attributes)) {
       const { optional, isArray } = this.parseCardinality(attr.Cardinality)
       let baseType = attrName === INSTANCE_TYPE ? `"${name}"` : this.convertType(attr.Type, attr["Relationship Type"])
+      if (isChainReference(attr)) {
+        baseType = `${baseType} | null`
+      }
       if (baseType.includes(" | ")) {
         baseType = `(${baseType})`
       }
@@ -495,7 +510,8 @@ class ZodSchemaGenerator {
     types: Array<string | { $ref: string }>,
     cardinality: { optional: boolean; isArray: boolean; min?: number; max?: number },
     currentEntity?: string,
-    relationshipType?: string
+    relationshipType?: string,
+    nullable = false
   ): string {
     const zodTypes = types.map(type => {
       if (typeof type === "string") {
@@ -559,9 +575,9 @@ class ZodSchemaGenerator {
       }
     }
 
-    // Handle optional
+    // Handle optional; nullable attributes also accept an explicit null
     if (cardinality.optional && !cardinality.isArray) {
-      baseSchema += ".optional()"
+      baseSchema += nullable ? ".nullish()" : ".optional()"
     } else if (cardinality.optional && cardinality.isArray && cardinality.min === 0) {
       baseSchema += ".optional()"
     }
@@ -654,7 +670,7 @@ class ZodSchemaGenerator {
       const cardinalityInfo = this.parseCardinality(attr.Cardinality)
       const zodType = attrName === INSTANCE_TYPE
         ? `z.literal("${name}")`
-        : this.convertTypeToZod(attr.Type, cardinalityInfo, name, attr["Relationship Type"])
+        : this.convertTypeToZod(attr.Type, cardinalityInfo, name, attr["Relationship Type"], isChainReference(attr))
 
       // Add description as comment
       if (attr.Definition != null) {

@@ -89,7 +89,7 @@ export interface NarrativeContent {
    * @modelName previous
    * @modelRepresentation Relationship
    */
-  previousId?: (string | NarrativeContent)
+  previousId?: (string | NarrativeContent | null)
 
   /**
    * A USDM relationship within the NarrativeContent class which identifies the narrative content that follows the current narrative content in the display order.
@@ -98,7 +98,7 @@ export interface NarrativeContent {
    * @modelName next
    * @modelRepresentation Relationship
    */
-  nextId?: (string | NarrativeContent)
+  nextId?: (string | NarrativeContent | null)
 
   /**
    * A USDM relationship within the NarrativeContent class which identifies the set of child content associated with an instance of narrative content.
