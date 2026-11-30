@@ -102,7 +102,7 @@ export interface EligibilityCriterion {
    * @modelName next
    * @modelRepresentation Relationship
    */
-  nextId?: (string | EligibilityCriterion)
+  nextId?: (string | EligibilityCriterion | null)
 
   /**
    * A USDM relationship within the EligibilityCriterion class which identifies the eligibility criterion that precedes the current eligibility criterion in the display order.
@@ -111,7 +111,7 @@ export interface EligibilityCriterion {
    * @modelName previous
    * @modelRepresentation Relationship
    */
-  previousId?: (string | EligibilityCriterion)
+  previousId?: (string | EligibilityCriterion | null)
 
   /**
    * @cardinality 0..*

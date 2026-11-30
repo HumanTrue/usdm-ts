@@ -81,7 +81,7 @@ export interface StudyEpoch {
    * @modelName previous
    * @modelRepresentation Relationship
    */
-  previousId?: (string | StudyEpoch)
+  previousId?: (string | StudyEpoch | null)
 
   /**
    * A USDM relationship within the StudyEpoch class which identifies the study epoch that chronologically follows the current study epoch.
@@ -90,7 +90,7 @@ export interface StudyEpoch {
    * @modelName next
    * @modelRepresentation Relationship
    */
-  nextId?: (string | StudyEpoch)
+  nextId?: (string | StudyEpoch | null)
 
   /**
    * @cardinality 0..*

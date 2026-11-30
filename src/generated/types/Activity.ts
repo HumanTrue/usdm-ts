@@ -92,7 +92,7 @@ export interface Activity {
    * @modelName next
    * @modelRepresentation Relationship
    */
-  nextId?: (string | Activity)
+  nextId?: (string | Activity | null)
 
   /**
    * A USDM relationship between the Activity and ScheduleTimeline classes which provides the details associated with an instance of the scheduled timeline related to the activity.
@@ -119,7 +119,7 @@ export interface Activity {
    * @modelName previous
    * @modelRepresentation Relationship
    */
-  previousId?: (string | Activity)
+  previousId?: (string | Activity | null)
 
   /**
    * A USDM relationship between the Activity and BiomedicalConceptSurrogate classes which identifies the set of biomedical concept surrogates associated with the activity.

@@ -1,6 +1,6 @@
 {
   "name": "usdm-ts",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "type": "module",
   "description": "A Typescript library that provides a structured representation of the USDM (Unified Study Data Model) for clinical trials.",
   "scripts": {

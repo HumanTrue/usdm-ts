@@ -70,6 +70,10 @@ This dual-format support applies to all reference relationships including:
 - `criterionItemId` in `EligibilityCriterion`
 - And all other fields with `Relationship Type: Ref`
 
+### Chain References: `previousId` and `nextId`
+
+The `previous` and `next` references that order activities, encounters, epochs, eligibility criteria, narrative content and amendments also accept an explicit `null`. The USDM JSON schema and CDISC CORE rule DDF00204 expect the first item's `previousId` and the last item's `nextId` to be `null` rather than absent, so both the types and the Zod schemas allow `null`, a string ID, a full object, or an absent key. Other optional attributes still reject `null`.
+
 ### Validation with Zod
 
 The generated Zod schemas also support both formats:
