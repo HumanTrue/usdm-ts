@@ -12,6 +12,7 @@
     "update-codelists": "tsx scripts/build-codelists.ts",
     "update-ct-packages": "python3 scripts/build-ct-packages.py",
     "lint": "eslint .",
+    "test": "tsc -p test && tsx --test test/*.test.ts",
     "prepare": "pnpm build",
     "prepublishOnly": "pnpm build && pnpm generate-docs",
     "release": "tsx scripts/release.ts",

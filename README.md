@@ -178,6 +178,11 @@ To rebuild the codelists from the pinned CDISC CT package, run:
 ```bash
 pnpm update-codelists
 ```
+To run the tests, run:
+```bash
+pnpm test
+```
+The codelist tests compare the data with the pinned CT package files, so run `pnpm update-codelists` once first to download them.
 
 <!-- GENERATED_TYPES_START -->
 # Generated Types
