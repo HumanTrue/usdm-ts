@@ -35,24 +35,30 @@ const filesToKeep = [
 const embeds = [
   { source: "src/schema.ts", json: "src/USDM_schema_4_0.json" },
   { source: "src/codelists.ts", json: "src/codelist_index.json" },
+  { source: "src/codelists.ts", json: "src/codelist_source.json" },
   { source: "src/ct-packages.ts", json: "src/ct_packages.json" }
 ]
 
-const importPattern = /^import (\w+) from "\.\/([\w.-]+\.json)" with \{ type: "json" \}$/m
+function importPattern(json: string): RegExp {
+  const file = json.replace(/^src\//, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+  return new RegExp(`^import (\\w+) from "\\./${file}" with \\{ type: "json" \\}$`, "m")
+}
 
 console.log("Embedding JSON data...")
 const originalSources = new Map<string, string>()
 try {
   for (const { source, json } of embeds) {
-    const original = readFileSync(source, "utf-8")
-    const match = importPattern.exec(original)
-    if (!match || `src/${match[2]}` !== json) {
+    // A source can embed more than one JSON file, so later embeds build on earlier ones
+    const current = readFileSync(source, "utf-8")
+    if (!originalSources.has(source)) originalSources.set(source, current)
+    const pattern = importPattern(json)
+    const match = pattern.exec(current)
+    if (!match) {
       throw new Error(`${source}: expected a JSON import of ${json}`)
     }
     const data = JSON.stringify(JSON.parse(readFileSync(json, "utf-8")))
-    originalSources.set(source, original)
     // Replacer function, so "$" in the data is not read as a replacement pattern
-    writeFileSync(source, original.replace(importPattern, () => `const ${match[1]} = ${data}`))
+    writeFileSync(source, current.replace(pattern, () => `const ${match[1]} = ${data}`))
   }
 
   console.log("Building TypeScript...")

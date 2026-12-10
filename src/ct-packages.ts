@@ -1,7 +1,7 @@
 /**
  * CDISC controlled terminology per CT package version.
  *
- * `usdm-ts/codelists` is one merged snapshot. This module answers what a codelist
+ * `usdm-ts/codelists` is one snapshot, of one CT package. This module answers what a codelist
  * contained in a specific published CT package, which is what CDISC CORE checks a
  * coded value against (the package named by its `codeSystemVersion`).
  *

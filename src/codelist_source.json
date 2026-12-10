@@ -1,0 +1,15 @@
+{
+  "ctPackageVersion": "2026-09-25",
+  "files": [
+    {
+      "packageType": "SDTM",
+      "url": "https://evs.nci.nih.gov/ftp1/CDISC/SDTM/Archive/SDTM/SDTM%20Terminology%202026-09-25.txt",
+      "sha256": "9e8117a90e28e5aade3ac2d52fe1b60adfcccc92a8894891f04ad05c7cf1f88d"
+    },
+    {
+      "packageType": "DDF",
+      "url": "https://evs.nci.nih.gov/ftp1/CDISC/DDF/Archive/DDF%20Terminology%202026-09-25.txt",
+      "sha256": "3493ae2d5fdace071994eb6956413840e9ba643d737f6d700fa85e79da911af5"
+    }
+  ]
+}

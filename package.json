@@ -9,7 +9,7 @@
     "generate": "tsx src/generate.ts",
     "generate-docs": "tsx scripts/generate-docs.ts",
     "schema": "python3 scripts/extract-usdm-schema.py",
-    "update-codelists": "python3 scripts/update-codelists-from-sdtmct.py",
+    "update-codelists": "tsx scripts/build-codelists.ts",
     "update-ct-packages": "python3 scripts/build-ct-packages.py",
     "lint": "eslint .",
     "prepare": "pnpm build",

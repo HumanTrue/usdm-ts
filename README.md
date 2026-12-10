@@ -103,7 +103,18 @@ ScheduledActivityInstanceSchema.parse({
 
 ## Controlled Terminology
 
-`usdm-ts/codelists` is a single merged snapshot of the CDISC codelists, keyed by `Entity.attribute`.
+`usdm-ts/codelists` has the CDISC codelists keyed by `Entity.attribute`, all built from one CDISC CT package release, which `CT_PACKAGE_VERSION` names. Each value has the CDISC submission value (`term`), synonyms, definition and NCI preferred term (`preferredTerm`).
+
+```typescript
+import codelists, { CT_PACKAGE_VERSION } from "usdm-ts/codelists"
+
+CT_PACKAGE_VERSION // "2026-09-25"
+codelists["StudyArm.type"].values.find(value => value.code === "C174266")
+// { code: "C174266", term: "Experimental Arm", synonyms: "Investigational Arm",
+//   definition: "An arm describing the intervention or treatment plan ...", preferredTerm: "Investigational Arm" }
+```
+
+The release is pinned in `scripts/cdisc-ct.ts`: its SDTM and DDF terminology files, by NCI EVS archive URL and SHA-256. `pnpm update-codelists` downloads them into `references/cdisc-ct/` when they are missing, checks their hashes, parses every row through a schema, rewrites the data, and prints every code or term that changed. To move to a newer release, change the pin.
 
 `usdm-ts/ct-packages` has the same codelists as they were published in each CDISC CT package, with the submission value and preferred term of every term. Use it to check a coded value against the package named by its `codeSystemVersion`, as CDISC CORE does.
 
@@ -144,6 +155,10 @@ pnpm run generate
 To run generate documentation, run:
 ```bash
 pnpm generate-docs
+```
+To rebuild the codelists from the pinned CDISC CT package, run:
+```bash
+pnpm update-codelists
 ```
 
 <!-- GENERATED_TYPES_START -->
