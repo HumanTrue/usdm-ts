@@ -56,6 +56,10 @@
     "./ct-packages": {
       "types": "./dist/ct-packages.d.ts",
       "default": "./dist/ct-packages.js"
+    },
+    "./definitions": {
+      "types": "./dist/generated/definitions.d.ts",
+      "default": "./dist/generated/definitions.js"
     }
   },
   "dependencies": {

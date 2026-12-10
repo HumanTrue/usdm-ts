@@ -27,7 +27,11 @@ const filesToKeep = [
   "ct-packages.js",
   "ct-packages.d.ts",
   "ct-packages.js.map",
-  "ct-packages.d.ts.map"
+  "ct-packages.d.ts.map",
+  "generated/definitions.js",
+  "generated/definitions.d.ts",
+  "generated/definitions.js.map",
+  "generated/definitions.d.ts.map"
 ]
 
 // Source files that import a JSON data file. dist/ keeps only the exported .js

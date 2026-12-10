@@ -829,6 +829,178 @@ class ZodSchemaGenerator {
   }
 }
 
+// Class and attribute names become unquoted object keys in the definitions module
+const IDENTIFIER = /^[A-Za-z_$][\w$]*$/
+
+const MODIFIERS = ["Abstract", "Concrete"]
+const RELATIONSHIP_TYPES = ["Value", "Ref"]
+
+/**
+ * Generates src/generated/definitions.ts: every class's and attribute's definition and
+ * related metadata, as runtime data. It reads the same model file as the types, in the
+ * same run, so the two cannot drift. The module imports nothing, so a bundle that
+ * imports it gets only this data.
+ */
+class DefinitionsGenerator {
+  private schema: Schema
+
+  constructor(schema: Schema) {
+    this.schema = schema
+  }
+
+  private refName(type: string | { $ref: string }): string {
+    return typeof type === "string" ? type : type.$ref.replace("#/", "")
+  }
+
+  private refNames(refs: Array<string | { $ref: string }> | undefined): string {
+    return `[${(refs ?? []).map(ref => JSON.stringify(this.refName(ref))).join(", ")}]`
+  }
+
+  private text(value: string | undefined): string {
+    return value == null ? "null" : JSON.stringify(value.trim())
+  }
+
+  private checkName(name: string, where: string): void {
+    if (!IDENTIFIER.test(name)) {
+      throw new Error(`${where}: "${name}" is not an identifier`)
+    }
+  }
+
+  private generateAttribute(className: string, name: string, attr: SchemaAttribute): string[] {
+    this.checkName(name, className)
+    if (!RELATIONSHIP_TYPES.includes(attr["Relationship Type"])) {
+      throw new Error(`${className}.${name}: unexpected relationship type ${attr["Relationship Type"]}`)
+    }
+    return [
+      `      ${name}: {`,
+      `        name: ${JSON.stringify(name)},`,
+      `        definition: ${this.text(attr.Definition)},`,
+      `        preferredTerm: ${this.text(attr["Preferred Term"])},`,
+      `        nciCode: ${this.text(attr["NCI C-Code"])},`,
+      `        cardinality: ${JSON.stringify(attr.Cardinality)},`,
+      `        relationshipType: ${JSON.stringify(attr["Relationship Type"])},`,
+      `        types: ${this.refNames(attr.Type)},`,
+      `        inheritedFrom: ${this.refNames(attr["Inherited From"])}`,
+      "      }"
+    ]
+  }
+
+  private generateClass(name: string, entity: SchemaEntity): string[] {
+    this.checkName(name, "class")
+    const modifier = entity.Modifier ?? "Concrete"
+    if (!MODIFIERS.includes(modifier)) {
+      throw new Error(`${name}: unexpected modifier ${modifier}`)
+    }
+    const attributes = Object.entries(entity.Attributes).map(([attrName, attr]) => this.generateAttribute(name, attrName, attr))
+    return [
+      `  ${name}: {`,
+      `    name: ${JSON.stringify(name)},`,
+      `    definition: ${this.text(entity.Definition)},`,
+      `    preferredTerm: ${this.text(entity["Preferred Term"])},`,
+      `    nciCode: ${this.text(entity["NCI C-Code"])},`,
+      `    modifier: ${JSON.stringify(modifier)},`,
+      `    superClasses: ${this.refNames(entity["Super Classes"])},`,
+      `    subClasses: ${this.refNames(entity["Sub Classes"])},`,
+      "    attributes: {",
+      attributes.map(lines => lines.join("\n")).join(",\n"),
+      "    }",
+      "  }"
+    ]
+  }
+
+  public generate(): string {
+    const names = Object.keys(this.schema)
+    const lines: string[] = [
+      "// Auto-generated - do not edit",
+      "// USDM class and attribute definitions, generated from the same model file as the types",
+      "",
+      "/** An attribute of a USDM class, as the USDM model defines it. */",
+      "export interface UsdmAttributeDefinition {",
+      "  /** Attribute name as it appears in USDM JSON, e.g. `studyPhase`. */",
+      "  readonly name: string",
+      "  /** The model's definition, or null where the model gives none. */",
+      "  readonly definition: string | null",
+      "  /** NCI preferred term of the attribute, or null where the model gives none. */",
+      "  readonly preferredTerm: string | null",
+      "  /** NCI concept code of the attribute, or null where the model gives none. */",
+      "  readonly nciCode: string | null",
+      "  /** Cardinality, e.g. `1`, `0..1`, `0..*`, `1..*`. */",
+      "  readonly cardinality: string",
+      "  /** `Value` holds the object itself, `Ref` refers to an object held elsewhere by its id. */",
+      "  readonly relationshipType: \"Value\" | \"Ref\"",
+      "  /** Class or primitive names the attribute can hold, e.g. `[\"Code\"]` or `[\"string\"]`. */",
+      "  readonly types: readonly string[]",
+      "  /** Classes the attribute is inherited from; empty when the class declares it. */",
+      "  readonly inheritedFrom: readonly string[]",
+      "}",
+      "",
+      "/** A USDM class, as the USDM model defines it. */",
+      "export interface UsdmClassDefinition<Attribute extends string = string> {",
+      "  /** Class name, which is also the `instanceType` of a concrete class. */",
+      "  readonly name: string",
+      "  /** The model's definition, or null where the model gives none. */",
+      "  readonly definition: string | null",
+      "  /** NCI preferred term of the class, or null where the model gives none. */",
+      "  readonly preferredTerm: string | null",
+      "  /** NCI concept code of the class, or null where the model gives none. */",
+      "  readonly nciCode: string | null",
+      "  /** Abstract classes have no instances of their own; `subClasses` lists the concrete ones. */",
+      "  readonly modifier: \"Abstract\" | \"Concrete\"",
+      "  readonly superClasses: readonly string[]",
+      "  readonly subClasses: readonly string[]",
+      "  /** Every attribute of the class, inherited ones included, in model order. */",
+      "  readonly attributes: { readonly [Name in Attribute]: UsdmAttributeDefinition }",
+      "}",
+      "",
+      "/**",
+      " * Every USDM class with the names of its attributes. A type alias rather than an",
+      " * interface, so that Object.values and Object.entries keep the element type.",
+      " */",
+      "export type UsdmClassDefinitions = {"
+    ]
+    for (const name of names) {
+      const entity = this.schema[name]
+      if (!entity) continue
+      const attributeNames = Object.keys(entity.Attributes).map(attr => JSON.stringify(attr)).join(" | ")
+      lines.push(`  readonly ${name}: UsdmClassDefinition<${attributeNames === "" ? "never" : attributeNames}>`)
+    }
+    lines.push(
+      "}",
+      "",
+      "/** Name of a USDM class. */",
+      "export type UsdmClassName = keyof UsdmClassDefinitions",
+      "",
+      "/** Definitions of every USDM class and its attributes, keyed by class name. */",
+      "export const usdmClassDefinitions: UsdmClassDefinitions = {"
+    )
+    const classes: string[] = []
+    for (const name of names) {
+      const entity = this.schema[name]
+      if (entity) classes.push(this.generateClass(name, entity).join("\n"))
+    }
+    lines.push(classes.join(",\n"), "}", "")
+    return lines.join("\n")
+  }
+}
+
+/**
+ * Generate the definitions module from schema file
+ */
+export async function generateDefinitionsFromSchema(
+  inputPath: string,
+  outputPath: string
+): Promise<void> {
+  try {
+    const fileContent = await fs.readFile(inputPath, "utf-8")
+    const schema = yaml.parse(fileContent) as Schema
+    await fs.writeFile(outputPath, new DefinitionsGenerator(schema).generate())
+    console.log(`✅ Successfully generated definitions to: ${outputPath}`)
+  } catch (error) {
+    console.error("❌ Error generating definitions:", error)
+    throw error
+  }
+}
+
 /**
  * Main function to parse schema file and generate TypeScript interfaces
  */
@@ -899,27 +1071,31 @@ export async function generateZodSchemasFromSchema(
 }
 
 /**
- * Generate both TypeScript interfaces and Zod schemas
+ * Generate TypeScript interfaces, Zod schemas and the definitions module
  */
 export async function generateAllFromSchema(
   inputPath: string,
   options: {
     interfacesOutputDir?: string
     zodOutput?: string
+    definitionsOutput?: string
   } = {}
 ): Promise<void> {
   const dir = path.dirname(inputPath)
 
   const interfacesDir = options.interfacesOutputDir ?? path.join(dir, "src/generated/types")
   const zodPath = options.zodOutput ?? path.join(dir, "src/generated/zod.ts")
+  const definitionsPath = options.definitionsOutput ?? path.join(dir, "src/generated/definitions.ts")
 
   await Promise.all([
     generateInterfacesFromSchema(inputPath, interfacesDir),
-    generateZodSchemasFromSchema(inputPath, zodPath)
+    generateZodSchemasFromSchema(inputPath, zodPath),
+    generateDefinitionsFromSchema(inputPath, definitionsPath)
   ])
 }
 
 await generateAllFromSchema("./src/dataStructure.yml", {
   interfacesOutputDir: "src/generated/types",
-  zodOutput: "src/generated/zod.ts"
+  zodOutput: "src/generated/zod.ts",
+  definitionsOutput: "src/generated/definitions.ts"
 })
