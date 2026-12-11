@@ -2,7 +2,7 @@
 """
 Build src/ct_packages.json: CDISC controlled terminology per CT package version.
 
-codelist_index.json is a single merged snapshot. CDISC CORE checks a coded value
+codelist_index.json is a snapshot of a single CT package. CDISC CORE checks a coded value
 against the CT package named by its codeSystemVersion, so this file keeps every
 published version of each codelist, with both the submission value and the
 preferred term of every term.

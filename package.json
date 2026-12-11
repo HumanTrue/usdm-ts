@@ -1,6 +1,6 @@
 {
   "name": "usdm-ts",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "type": "module",
   "description": "A Typescript library that provides a structured representation of the USDM (Unified Study Data Model) for clinical trials.",
   "scripts": {
@@ -9,9 +9,10 @@
     "generate": "tsx src/generate.ts",
     "generate-docs": "tsx scripts/generate-docs.ts",
     "schema": "python3 scripts/extract-usdm-schema.py",
-    "update-codelists": "python3 scripts/update-codelists-from-sdtmct.py",
+    "update-codelists": "tsx scripts/build-codelists.ts",
     "update-ct-packages": "python3 scripts/build-ct-packages.py",
     "lint": "eslint .",
+    "test": "tsc -p test && tsx --test test/*.test.ts",
     "prepare": "pnpm build",
     "prepublishOnly": "pnpm build && pnpm generate-docs",
     "release": "tsx scripts/release.ts",
@@ -56,6 +57,10 @@
     "./ct-packages": {
       "types": "./dist/ct-packages.d.ts",
       "default": "./dist/ct-packages.js"
+    },
+    "./definitions": {
+      "types": "./dist/generated/definitions.d.ts",
+      "default": "./dist/generated/definitions.js"
     }
   },
   "dependencies": {

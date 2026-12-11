@@ -136,6 +136,10 @@ export default defineConfig(
   {
     files: ["**/*.test.ts"],
     rules: {
+      // node:test reports describe and test failures itself
+      "@typescript-eslint/no-floating-promises": ["error", {
+        allowForKnownSafeCalls: [{ from: "package", package: "node:test", name: ["describe", "suite", "test", "it"] }]
+      }],
       "@typescript-eslint/no-unused-expressions": "off",
       "@typescript-eslint/no-unsafe-return": "off",
       "@typescript-eslint/no-unsafe-argument": "off"
