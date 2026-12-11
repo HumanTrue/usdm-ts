@@ -14,6 +14,7 @@ import {
 import type { LoadedCtPackage } from "../scripts/cdisc-ct"
 import codelistSource from "../src/codelist_source.json" with { type: "json" }
 import codelists, { CT_PACKAGE_VERSION } from "../src/codelists"
+import { getCtAttributeCodelist, getCtCodelist } from "../src/ct-packages"
 
 const attributeEntries = Object.entries(codelists).filter(([key]) => key !== TEMPLATE_KEY)
 
@@ -114,6 +115,23 @@ describe("usdm-ts/codelists", () => {
   test("has the dose form and arm type codelists", () => {
     for (const [key, code] of NEW_CODELISTS) {
       assert.equal(codelists[key]?.codelist_code, code, key)
+    }
+  })
+})
+
+describe("usdm-ts/codelists and usdm-ts/ct-packages", () => {
+  test("every key has the same codelist and, at CT_PACKAGE_VERSION, the same terms", () => {
+    for (const [key, entry] of attributeEntries) {
+      assert.equal(getCtAttributeCodelist(key)?.codelistCode, entry.codelist_code, key)
+      const published = getCtCodelist(entry.codelist_code, CT_PACKAGE_VERSION)
+      assert.ok(published !== undefined, `${entry.codelist_code} is not in ct-packages for ${CT_PACKAGE_VERSION}`)
+      assert.equal(published.extensible, entry.extensible, key)
+      const sortedTerms = (terms: [string, string, string | undefined][]): string[] => terms.map(term => term.join("\t")).sort()
+      assert.deepEqual(
+        sortedTerms(entry.values.map(value => [value.code, value.term, value.preferredTerm])),
+        sortedTerms(published.terms.map(term => [term.code, term.submissionValue, term.preferredTerm])),
+        key
+      )
     }
   })
 })
